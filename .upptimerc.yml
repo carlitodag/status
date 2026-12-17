@@ -24,6 +24,18 @@ sites:
     headers:
       - "apikey: $SUPABASE_ANON_KEY"
     maxResponseTime: 3000
+  # Every message, channel, profile and member list goes through PostgREST,
+  # which nothing here watched until now: the other five could all be green
+  # with havn unusable. A real query rather than the API root, which answers
+  # 401 whatever you send it — this way the whole path is proved, gateway to
+  # PostgREST to Postgres and back through RLS. Needs the key twice: apikey
+  # alone is a 401 here, unlike the auth check above.
+  - name: Database
+    url: https://fpdzhfrwvkxrouojbqjd.supabase.co/rest/v1/servers?select=id&limit=1
+    headers:
+      - "apikey: $SUPABASE_ANON_KEY"
+      - "Authorization: Bearer $SUPABASE_ANON_KEY"
+    maxResponseTime: 3000
   - name: Live messages
     check: "ws"
     url: wss://fpdzhfrwvkxrouojbqjd.supabase.co/realtime/v1/websocket?apikey=$SUPABASE_ANON_KEY&vsn=1.0.0
